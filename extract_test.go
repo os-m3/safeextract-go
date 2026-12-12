@@ -140,3 +140,14 @@ func TestExtractRejectsSymlink(t *testing.T) {
 		t.Fatal("expected error")
 	}
 }
+
+func TestExtractRejectsParentSegment(t *testing.T) {
+	archive := writeTar(t, []tarEntry{{name: "bundle/../escape.txt", body: "no"}})
+	destination := t.TempDir()
+	if _, err := Extract(archive, destination); err == nil {
+		t.Fatal("expected error")
+	}
+	if _, err := os.Stat(filepath.Join(destination, "escape.txt")); err == nil {
+		t.Fatal("parent segment escaped")
+	}
+}
